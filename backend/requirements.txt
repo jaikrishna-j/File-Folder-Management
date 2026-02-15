@@ -1,0 +1,22 @@
+# Web & API
+flask==3.0.0
+flask-cors==4.0.0
+flask-sqlalchemy==3.1.1
+
+# Database (2.0.41+ required for Python 3.13/3.14)
+sqlalchemy>=2.0.41
+
+# Environment
+python-dotenv==1.0.0
+
+# HTTP for OpenRouter AI
+requests==2.31.0
+
+# PDF generation from text
+reportlab==4.0.7
+
+# DOCX generation
+python-docx==1.1.0
+
+# Optional: async / future
+# gunicorn==21.2.0

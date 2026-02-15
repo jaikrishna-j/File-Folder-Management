@@ -5,6 +5,12 @@ import mimetypes
 import io
 import os
 
+# Load .env before other local imports
+import config  # noqa: F401
+
+from services.ai_service import analyze_passage, suggest_folder_name, suggest_short_filename
+from utils.pdf_doc import text_to_pdf_bytes, text_to_docx_bytes
+
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}}, methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 
@@ -66,7 +72,13 @@ def download_file(file_id):
 @app.route('/folders/<int:folder_id>', methods=['PUT'])
 def rename_folder(folder_id):
     folder = Folder.query.get_or_404(folder_id)
-    folder.name = request.json.get('name')
+    new_name = (request.json.get('name') or '').strip()
+    if not new_name:
+        return jsonify({"error": "Folder name is required"}), 400
+    existing = Folder.query.filter_by(name=new_name).first()
+    if existing and existing.id != folder_id:
+        return jsonify({"error": "A folder with this name already exists"}), 400
+    folder.name = new_name
     db.session.commit()
     return jsonify({"message": "Folder renamed"})
 
@@ -92,6 +104,100 @@ def delete_file(file_id):
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
 
+
+@app.route('/folders/<int:folder_id>', methods=['DELETE'])
+def delete_folder(folder_id):
+    try:
+        folder = Folder.query.get(folder_id)
+        if not folder:
+            return jsonify({"error": "Folder not found"}), 404
+        db.session.delete(folder)
+        db.session.commit()
+        return jsonify({"message": "Folder deleted"}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": str(e)}), 500
+
+
+# ----- AI endpoints -----
+
+@app.route('/ai/analyze', methods=['POST'])
+def ai_analyze():
+    data = request.get_json() or {}
+    passage = (data.get("passage") or "").strip()
+    if not passage:
+        return jsonify({"error": "passage is required"}), 400
+    result = analyze_passage(passage)
+    return jsonify(result)
+
+
+@app.route('/ai/suggest-folder-name', methods=['POST'])
+def ai_suggest_folder_name():
+    data = request.get_json() or {}
+    passage = (data.get("passage") or "").strip()
+    name = suggest_folder_name(passage)
+    return jsonify({"suggested_folder_name": name})
+
+
+def _unique_folder_name(base: str) -> str:
+    name = base.strip() or "New Folder"
+    candidate = name
+    n = 1
+    while Folder.query.filter_by(name=candidate).first():
+        n += 1
+        candidate = f"{name} ({n})"
+    return candidate
+
+
+@app.route('/ai/create-from-passage', methods=['POST'])
+def ai_create_from_passage():
+    """Add PDF + DOCX to folder. Option A: add to existing folder (folder_id). Option B: create new folder (folder_name). File name: file_name or AI suggested."""
+    data = request.get_json() or {}
+    passage = (data.get("passage") or "").strip()
+    if not passage:
+        return jsonify({"error": "passage is required"}), 400
+
+    analysis = analyze_passage(passage)
+    formatted_text = analysis.get("formatted_text", passage)
+    suggested_folder = suggest_folder_name(passage)
+    suggested_file = analysis.get("suggested_file_name", suggest_short_filename(passage))
+
+    folder_id = data.get("folder_id")
+    folder_name_override = (data.get("folder_name") or "").strip()
+    file_name_override = (data.get("file_name") or "").strip()
+
+    base_file_name = (file_name_override or suggested_file).strip() or "document"
+    base_file_name = "".join(c for c in base_file_name if c.isalnum() or c in " -_")[:60].strip() or "document"
+
+    pdf_bytes = text_to_pdf_bytes(formatted_text, title=base_file_name)
+    docx_bytes = text_to_docx_bytes(formatted_text, title=base_file_name)
+    pdf_filename = f"{base_file_name}.pdf"
+    doc_filename = f"{base_file_name}.docx"
+
+    if folder_id is not None:
+        folder = Folder.query.get(folder_id)
+        if not folder:
+            return jsonify({"error": "Folder not found"}), 404
+    else:
+        folder_name = _unique_folder_name(folder_name_override or suggested_folder)
+        folder = Folder(name=folder_name)
+        db.session.add(folder)
+        db.session.commit()
+
+    db.session.add(File(filename=pdf_filename, data=pdf_bytes, folder_id=folder.id))
+    db.session.add(File(filename=doc_filename, data=docx_bytes, folder_id=folder.id))
+    db.session.commit()
+
+    return jsonify({
+        "message": "Files added" if folder_id is not None else "Folder and files created",
+        "folder_id": folder.id,
+        "folder_name": folder.name,
+        "files": [pdf_filename, doc_filename],
+        "analysis": {
+            "grammar_feedback": analysis.get("grammar_feedback"),
+            "plagiarism_note": analysis.get("plagiarism_note"),
+        },
+    }), 201
 
 
 if __name__ == '__main__':

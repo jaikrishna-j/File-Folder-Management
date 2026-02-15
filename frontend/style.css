@@ -56,6 +56,26 @@ header {
 
 .header-right { display: flex; align-items: center; gap: 15px; }
 
+/* --- App header with nav --- */
+.app-header { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.app-header .logo { text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; }
+.nav-links { display: flex; gap: 1rem; }
+.nav-link { color: var(--text-muted); text-decoration: none; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 10px; }
+.nav-link:hover { color: var(--primary); background: var(--bg); }
+.header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.header-input { flex-shrink: 0; }
+
+/* --- Pages (SPA) --- */
+.page { display: none; }
+.page.page-active { display: block; }
+.error-msg { color: var(--danger); padding: 1rem; }
+
+/* --- Folder card (dashboard) --- */
+.folder-card-name { font-weight: 700; margin-top: 10px; }
+.folder-card-icon { font-size: 3.5rem; color: var(--folder-icon); }
+.folder-title-editable { cursor: pointer; }
+.folder-title-editable:hover { color: var(--primary); }
+
 /* --- Buttons --- */
 .theme-btn { 
     background: var(--card-bg); 
@@ -261,9 +281,40 @@ header {
 .close-lightbox { position: absolute; top: 30px; right: 40px; color: white; font-size: 40px; cursor: pointer; }
 
 /* --- Responsive --- */
+/* --- AI Assistant page --- */
+.ai-page-inner { max-width: 720px; margin: 0 auto; }
+.ai-page-title { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 1.5rem; }
+.ai-page-desc { color: var(--text-muted); margin-bottom: 1.5rem; }
+.ai-input-section { margin-bottom: 1.5rem; }
+.ai-passage-input { width: 100%; padding: 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); font-family: inherit; font-size: 1rem; resize: vertical; min-height: 140px; }
+.ai-analyze-btn { margin-top: 12px; }
+.ai-result-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-top: 20px; }
+.ai-result-box.result-visible { display: block; }
+.ai-result-box h3 { margin-bottom: 16px; font-size: 1.1rem; }
+.ai-result-row { margin-bottom: 16px; }
+.ai-result-row label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+.ai-result-text { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+.ai-formatted-text { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text-main); font-family: inherit; font-size: 0.95rem; resize: vertical; }
+.ai-suggestions { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: center; }
+.ai-suggested-value { margin: 0; font-weight: 600; }
+.ai-folder-choice { margin: 20px 0 12px; }
+.ai-section-label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+.ai-existing-folder { margin-bottom: 16px; }
+.ai-existing-folder.hidden { display: none; }
+.ai-folder-select { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); font-size: 1rem; min-width: 200px; }
+.ai-name-choice { margin: 20px 0 12px; display: flex; flex-wrap: wrap; gap: 16px; }
+.radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+.ai-custom-names { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.ai-custom-names.hidden { display: none; }
+.ai-custom-input { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); font-size: 1rem; max-width: 320px; }
+.ai-create-btn { margin-top: 8px; }
+.ai-create-status { margin-top: 12px; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+
 @media (max-width: 950px) { .file-list { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 650px) { 
     header { flex-direction: column; align-items: flex-start; }
+    .app-header { flex-direction: column; align-items: flex-start; }
+    .header-actions { width: 100%; margin-left: 0; }
     .header-right { width: 100%; flex-wrap: wrap; }
     .input-group { width: 100%; }
     .file-list { grid-template-columns: repeat(2, 1fr); }

@@ -1,92 +1,166 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus File Manager</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus File Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 </head>
 <body>
-
-    <div class="container">
-        <header>
-            <div class="logo">
-                <i class="ph-fill ph-intersect"></i>
-                <h1>Nexus<span>Storage</span></h1>
-            </div>
-            
-            <div class="header-right">
-                <button id="themeToggle" class="theme-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
-                    <i class="ph-bold ph-sun"></i>
-                </button>
-
-                <div class="input-group">
-                    <input type="text" id="folderName" placeholder="New folder name...">
-                    <button id="addBtn" class="confirm-btn" onclick="triggerFileInput()">
-                        <i class="ph ph-plus"></i> Add Data
-                    </button>
-                </div>
-                <input type="file" id="fileInput" multiple style="display: none;" onchange="handleFileSelect()">
-            </div>
-        </header>
-
-        <main class="main-content">
-            <div class="action-bar" id="actionBar">
-                <div class="search-wrapper">
-                    <i class="ph ph-magnifying-glass"></i>
-                    <input type="text" id="searchFolder" placeholder="Search folders..." onkeyup="searchFolders()">
-                </div>
-            </div>
-
-            <div id="folderGrid" class="folder-grid">
-                </div>
-
-            <div id="fileView" class="file-view" style="display: none;">
-                <div class="file-view-header">
-                    <button class="back-btn" onclick="showFolderGrid()">
-                        <i class="ph ph-arrow-left"></i> Back
-                    </button>
-                    
-                    <div class="folder-title-area">
-                        <h2 id="openedFolderName">Folder Name</h2>
-                        <button class="icon-btn" onclick="renameCurrentFolder()" title="Rename Folder">
-                            <i class="ph ph-pencil-simple"></i>
-                        </button>
-                    </div>
-
-                    <button class="confirm-btn" onclick="triggerAddFilesToFolder()">
-                        <i class="ph ph-file-plus"></i> Add Files
-                    </button>
-                </div>
-                
-                <div id="fileList" class="file-list">
-                    </div>
-            </div>
-        </main>
-    </div>
-
-    <div id="uploadModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-icon" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">
-                <i class="ph ph-cloud-arrow-up"></i>
-            </div>
-            <h3>Ready to Upload?</h3>
-            <p id="fileCountText" style="color: var(--text-muted); margin: 10px 0;"></p>
-            <div class="modal-buttons">
-                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
-                <button class="confirm-btn" onclick="saveFolder()">Upload Now</button>
-            </div>
+  <div class="container">
+    <header class="app-header">
+      <a href="#/" class="logo">
+        <i class="ph-fill ph-intersect"></i>
+        <h1>Nexus<span>Storage</span></h1>
+      </a>
+      <nav class="nav-links">
+        <a href="#/" class="nav-link">Dashboard</a>
+        <a href="#/ai" class="nav-link">AI Assistant</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-btn" title="Toggle theme">
+          <i class="ph-bold ph-sun"></i>
+        </button>
+        <div class="input-group header-input">
+          <input type="text" id="new-folder-name" placeholder="New folder name...">
+          <button id="add-data-btn" class="confirm-btn">
+            <i class="ph ph-plus"></i> Add Data
+          </button>
         </div>
-    </div>
+        <input type="file" id="file-input" multiple style="display: none;">
+      </div>
+    </header>
 
-    <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
-        <span class="close-lightbox">&times;</span>
-        <img id="lightboxImg" src="" alt="Fullscreen view">
-        <div id="lightboxCaption"></div>
-    </div>
+    <main id="app-content" class="main-content">
+      <!-- Dashboard page -->
+      <section id="page-dashboard" class="page page-active">
+        <div class="action-bar">
+          <div class="search-wrapper">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="dashboard-search" placeholder="Search folders...">
+          </div>
+        </div>
+        <div id="folder-grid" class="folder-grid"></div>
+      </section>
 
-    <script src="script.js"></script>
+      <!-- Folder view page -->
+      <section id="page-folder" class="page">
+        <div class="file-view-header">
+          <button id="folder-view-back" class="back-btn">
+            <i class="ph ph-arrow-left"></i> Back
+          </button>
+          <div class="folder-title-area">
+            <h2 id="folder-view-title" class="folder-title-editable" title="Click to rename">Folder Name</h2>
+            <button id="folder-view-delete" class="icon-btn delete-btn" title="Delete folder">
+              <i class="ph ph-trash"></i>
+            </button>
+          </div>
+          <button id="folder-view-add-files" class="confirm-btn">
+            <i class="ph ph-file-plus"></i> Add Files
+          </button>
+        </div>
+        <input type="file" id="file-input-folder" multiple style="display: none;">
+        <div id="folder-file-list" class="file-list"></div>
+      </section>
+
+      <!-- AI Assistant page -->
+      <section id="page-ai" class="page">
+        <div class="ai-page-inner">
+          <h2 class="ai-page-title">
+            <i class="ph ph-robot"></i> AI Writing Assistant
+          </h2>
+          <p class="ai-page-desc">Paste a passage to check grammar, get formatting tips, and create a folder with PDF &amp; Document files.</p>
+          <div class="ai-input-section">
+            <textarea id="ai-passage" class="ai-passage-input" placeholder="Paste your paragraph or long text here..." rows="6"></textarea>
+            <button id="ai-analyze-btn" class="confirm-btn ai-analyze-btn">
+              <i class="ph ph-magnifying-glass"></i> Analyze (Grammar & Plagiarism)
+            </button>
+          </div>
+          <div id="ai-result-box" class="ai-result-box">
+            <h3>Analysis</h3>
+            <div class="ai-result-row">
+              <label>Grammar & style</label>
+              <p id="ai-grammar" class="ai-result-text"></p>
+            </div>
+            <div class="ai-result-row">
+              <label>Plagiarism note</label>
+              <p id="ai-plagiarism" class="ai-result-text"></p>
+            </div>
+            <div class="ai-result-row">
+              <label>Formatted text (editable)</label>
+              <textarea id="ai-formatted" class="ai-formatted-text" rows="4"></textarea>
+            </div>
+            <div class="ai-result-row ai-suggestions">
+              <label>Suggested folder name</label>
+              <p id="ai-suggested-folder" class="ai-suggested-value">—</p>
+              <label>Suggested file name</label>
+              <p id="ai-suggested-file" class="ai-suggested-value">—</p>
+            </div>
+            <div class="ai-folder-choice">
+              <label class="ai-section-label">Where to save?</label>
+              <label class="radio-label">
+                <input type="radio" name="ai-folder-choice" id="ai-create-folder" checked> Create new folder
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="ai-folder-choice" id="ai-add-to-existing"> Add to existing folder
+              </label>
+            </div>
+            <div id="ai-existing-folder-section" class="ai-existing-folder hidden">
+              <label class="ai-section-label">Select folder</label>
+              <select id="ai-existing-folder-select" class="ai-folder-select">
+                <option value="">— Choose folder —</option>
+              </select>
+            </div>
+            <div class="ai-name-choice">
+              <label class="ai-section-label">Names</label>
+              <label class="radio-label">
+                <input type="radio" name="ai-name-choice" id="ai-use-ai-name" checked> Use AI-suggested names
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="ai-name-choice" id="ai-use-own-name"> I want to set names myself
+              </label>
+            </div>
+            <div id="ai-custom-name-section" class="ai-custom-names hidden">
+              <input type="text" id="ai-custom-folder-name" placeholder="Folder name (when creating new)" class="ai-custom-input">
+              <input type="text" id="ai-custom-file-name" placeholder="File name (short, no extension)" class="ai-custom-input">
+            </div>
+            <button id="ai-create-btn" class="confirm-btn ai-create-btn">
+              <i class="ph ph-folder-plus"></i> Create Folder &amp; Save as PDF + Doc
+            </button>
+            <p id="ai-create-status" class="ai-create-status"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Upload confirmation modal -->
+  <div id="upload-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-icon"><i class="ph ph-cloud-arrow-up"></i></div>
+      <h3>Upload files?</h3>
+      <p id="upload-modal-text" class="modal-text"></p>
+      <div class="modal-buttons">
+        <button id="upload-modal-close" class="cancel-btn">Cancel</button>
+        <button id="confirm-upload-btn" class="confirm-btn">Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image lightbox -->
+  <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+    <span class="close-lightbox">&times;</span>
+    <img id="lightbox-img" src="" alt="Preview">
+    <div id="lightbox-caption"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/folderView.js"></script>
+  <script src="js/pages/aiChat.js"></script>
 </body>
 </html>
